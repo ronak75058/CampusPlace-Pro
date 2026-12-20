@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPlace Pro — College Placement & Student Career Hub</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- TOP BOLD COMMAND BAR -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800 px-6 py-3.5 shadow-2xl">
+    <div class="max-w-[1600px] mx-auto space-y-3">
+
+      <!-- ROW 1: Brand on Left | Theme Button, Active Profile & Add Student on Right -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="brand-title text-lg font-extrabold tracking-tight">
+                CampusPlace Pro
+              </h1>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                Batch 2027
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400">College Placement Cell &amp; Student Personal Career Tracker</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="toggleTheme()" id="theme-toggle-btn" title="Switch Dark / Light Background"
+            class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <span id="theme-icon">☀️</span>
+            <span id="theme-label">Light</span>
+          </button>
+
+          <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5">
+            <span class="text-[11px] text-slate-400 font-semibold">Active Profile:</span>
+            <select id="global-student-select" onchange="selectActiveStudent(this.value)" class="bg-transparent text-xs font-bold text-cyan-300 focus:outline-none cursor-pointer"></select>
+          </div>
+
+          <button onclick="openAddStudentModal()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/30 transition">
+            + Add Student
+          </button>
+        </div>
+      </div>
+
+      <!-- ROW 2: All 5 Navigation Tabs Below Divider Line -->
+      <div class="border-t border-slate-800 pt-2.5">
+        <nav class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800 w-fit">
+          <button onclick="switchTab('roster')" id="tab-roster" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+            🏛️ College Roster
+          </button>
+          <button onclick="switchTab('profile')" id="tab-profile" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+            👤 Student Profile &amp; Pipeline
+          </button>
+          <button onclick="switchTab('drives')" id="tab-drives" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+            🚀 Campus Drives
+          </button>
+          <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+            📊 Batch Analytics
+          </button>
+          <button onclick="switchTab('srs')" id="tab-srs" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+            📐 SRS &amp; ER Schema
+          </button>
+        </nav>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-6 space-y-6">
+
+    <!-- VIEW 1: COLLEGE-WIDE PLACEMENT ROSTER -->
+    <section id="view-roster" class="space-y-6">
+      <div id="roster-kpi-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <div class="glass-panel p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <input id="roster-search" oninput="renderRoster()" type="text" placeholder="Search name, roll no, or company..."
+            class="bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 w-64" />
+
+          <select id="roster-branch-filter" onchange="renderRoster()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none">
+            <option value="ALL">All Branches</option>
+            <option value="CSE">CSE</option>
+            <option value="CSE-DS">CSE-Data Science</option>
+            <option value="IT">IT</option>
+            <option value="ECE">ECE</option>
+          </select>
+
+          <select id="roster-status-filter" onchange="renderRoster()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none">
+            <option value="ALL">All Placement Statuses</option>
+            <option value="PLACED">Placed</option>
+            <option value="IN_PROCESS">In Process</option>
+            <option value="UNPLACED">Unplaced</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="exportRosterCSV()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+            ⬇ Export Roster CSV
+          </button>
+          <button onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-white underline">
+            Reset Demo Data
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900/90 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-3.5 px-4">Roll No</th>
+                <th class="py-3.5 px-4">Student Name</th>
+                <th class="py-3.5 px-4">Branch</th>
+                <th class="py-3.5 px-4">CGPA</th>
+                <th class="py-3.5 px-4">Placement Status</th>
+                <th class="py-3.5 px-4">Placed Company &amp; Role</th>
+                <th class="py-3.5 px-4 text-right">Package (CTC)</th>
+                <th class="py-3.5 px-4 text-center">Personal Workspace</th>
+              </tr>
+            </thead>
+            <tbody id="roster-table-body" class="divide-y divide-slate-800/70 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PERSONAL STUDENT PROFILE & KANBAN PIPELINE -->
+    <section id="view-profile" class="hidden space-y-6">
+      <div id="student-profile-banner" class="glass-card rounded-2xl p-6 relative overflow-hidden"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 glass-panel p-3.5 rounded-2xl">
+        <div class="flex items-center gap-2">
+          <button onclick="switchProfileSubTab('kanban')" id="subtab-kanban" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">
+            📋 Personal Application Board
+          </button>
+          <button onclick="switchProfileSubTab('resumes')" id="subtab-resumes" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800">
+            📄 Resume Versions &amp; Conversion
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <input id="app-search-input" oninput="renderStudentKanban()" type="text" placeholder="Filter student's applications..."
+            class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
+          <button onclick="openAddAppModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/25">
+            + Track New Application
+          </button>
+        </div>
+      </div>
+
+      <div id="profile-subview-kanban">
+        <div id="kanban-board" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+      </div>
+
+      <div id="profile-subview-resumes" class="hidden grid md:grid-cols-5 gap-6">
+        <form onsubmit="handleAddResume(event)" class="md:col-span-2 glass-panel p-6 rounded-2xl space-y-4 h-fit">
+          <div>
+            <h3 class="font-bold text-base text-white">Upload / Register Resume Version</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Compare shortlist conversion rates across tailored resumes</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Version Label *</label>
+            <input id="res-label" required placeholder="e.g., SDE_Java_Spring_v3" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Target Role *</label>
+            <input id="res-role" required placeholder="e.g., Backend Engineer" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Core Tech Stack</label>
+            <input id="res-skills" placeholder="e.g., Java 21, Spring Boot, PostgreSQL, DSA" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Resume PDF Link</label>
+            <input id="res-url" placeholder="https://drive.google.com/..." class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold">
+            Save Resume Version
+          </button>
+        </form>
+        <div id="student-resume-list" class="md:col-span-3 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CAMPUS RECRUITMENT DRIVES & 1-CLICK STUDENT APPLY -->
+    <section id="view-drives" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 glass-panel p-5 rounded-2xl">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Upcoming &amp; Active Campus Placement Drives</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Eligibility is automatically verified against the active student's CGPA and Branch</p>
+        </div>
+        <button onclick="openAddDriveModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/30">
+          + Post New Campus Drive
+        </button>
+      </div>
+
+      <div id="drives-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW 4: COLLEGE-WIDE ANALYTICS & CHARTS -->
+    <section id="view-analytics" class="hidden space-y-6">
+      <div id="analytics-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="glass-panel p-6 rounded-2xl">
+          <h3 class="font-bold text-base text-white mb-1">Branch-Wise Placement Performance</h3>
+          <p class="text-xs text-slate-400 mb-5">Percentage of students placed per academic department</p>
+          <div id="branch-chart" class="space-y-4"></div>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl">
+          <h3 class="font-bold text-base text-white mb-1">Batch Application Pipeline Funnel</h3>
+          <p class="text-xs text-slate-400 mb-5">Aggregated student applications across all recruitment stages</p>
+          <div id="batch-funnel-chart" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <div class="glass-panel p-6 rounded-2xl">
+        <h3 class="font-bold text-base text-white mb-1">Top Placement Offers Leaderboard</h3>
+        <p class="text-xs text-slate-400 mb-4">Highest compensation packages secured across the batch</p>
+        <div id="leaderboard-table" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ACADEMIC PROJECT REPORT, SRS & ER DIAGRAM -->
+    <section id="view-srs" class="hidden glass-panel p-8 rounded-2xl space-y-8">
+      <div class="border-b border-slate-800 pb-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">System Architecture, SRS &amp; Relational Design</span>
+          <h2 class="text-2xl font-extrabold text-white mt-1">CampusPlace Pro — Two-Tier College &amp; Student Placement System</h2>
+        </div>
+        <span class="text-xs font-mono-code bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-3 py-1 rounded-full">
+          v2.1 • Modular Multi-File Architecture
+        </span>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6 text-sm text-slate-300 leading-relaxed">
+        <div class="glass-card p-5 rounded-2xl space-y-2.5">
+          <h3 class="font-bold text-base text-white">1. Purpose &amp; Scope</h3>
+          <p class="text-xs text-slate-300">
+            <strong class="text-indigo-300">CampusPlace Pro</strong> bridges Training &amp; Placement Cell oversight with individual student job-search tracking. Students manage multi-stage pipelines, resume versions, and interview logs, while placement coordinators monitor batch placement rates, eligibility, and CTC outcomes.
+          </p>
+          <p class="text-xs text-slate-400">
+            Structured across modular HTML, CSS, and JavaScript files backed by browser <code class="font-mono-code text-cyan-300">localStorage</code>, with normalized entities designed for future SQL/REST migration.
+          </p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl space-y-2.5">
+          <h3 class="font-bold text-base text-white">2. Functional Requirements</h3>
+          <ul class="list-disc pl-4 space-y-1.5 text-xs text-slate-300">
+            <li><strong class="text-cyan-300">FR-01 Master Roster &amp; Sync:</strong> Filter/search students by branch, status, or query; edit student details &amp; offer CTC; export CSV; auto-update <code class="font-mono-code">Placed</code> status and highest CTC when an <code class="font-mono-code">OFFER</code> exists.</li>
+            <li><strong class="text-cyan-300">FR-02 Kanban Pipeline:</strong> Drag-and-drop applications across 6 stages (<code class="font-mono-code">WISHLIST</code> to <code class="font-mono-code">REJECTED</code>) with instant search filtering.</li>
+            <li><strong class="text-cyan-300">FR-03 Resume Conversion:</strong> Register tailored resumes and compute shortlist conversion (<code class="font-mono-code">OA</code>, <code class="font-mono-code">INTERVIEW</code>, <code class="font-mono-code">OFFER</code>).</li>
+            <li><strong class="text-cyan-300">FR-04 Eligibility &amp; Drives:</strong> Check <code class="font-mono-code">cgpa &gt;= min_cgpa</code> and branch match for 1-click drive application.</li>
+            <li><strong class="text-cyan-300">FR-05 Interview Journal:</strong> Log round name, outcome, confidence rating (1–5), and questions asked.</li>
+          </ul>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl space-y-2.5">
+          <h3 class="font-bold text-base text-white">3. Non-Functional Requirements</h3>
+          <ul class="list-disc pl-4 space-y-1.5 text-xs text-slate-300">
+            <li><strong class="text-emerald-300">Usability &amp; Theme:</strong> Responsive layout with persistent Dark/Light theme and instant tab/profile switching.</li>
+            <li><strong class="text-emerald-300">Performance:</strong> Sub-50ms client-side filtering, Kanban state transitions, and analytics aggregation for typical batch sizes.</li>
+            <li><strong class="text-emerald-300">Data Integrity:</strong> Centralized <code class="font-mono-code">computeStudentPlacementSummary()</code> prevents conflicting placement statuses and CTC values.</li>
+            <li><strong class="text-emerald-300">Maintainability:</strong> Clean separation between markup, theme CSS, state persistence, and view rendering modules.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-8 text-sm text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-bold text-base text-white mb-2">4. Relational Entity-Relationship (ER) Schema</h3>
+          <pre class="bg-slate-950 text-emerald-400 p-4 rounded-xl border border-slate-800 text-xs overflow-x-auto leading-relaxed font-mono-code">+-----------------------------------+       +-----------------------------------+
+|             STUDENTS              |       |           CAMPUS_DRIVES           |
++-----------------------------------+       +-----------------------------------+
+| PK id (BIGINT / UUID)             |       | PK id (BIGINT / UUID)             |
+|    roll_no (VARCHAR, UNIQUE)      |       |    company_name (VARCHAR)         |
+|    full_name (VARCHAR)            |       |    role_title (VARCHAR)           |
+|    branch (CSE/CSE-DS/IT/ECE)     |       |    ctc_lpa (DECIMAL)              |
+|    cgpa (DECIMAL 0.00-10.00)      |       |    min_cgpa (DECIMAL)             |
+|    target_domain (VARCHAR)        |       |    eligible_branches (JSON/ARRAY) |
+|    placement_status (DERIVED/ENUM)|       |    location, drive_date (DATE)    |
+|    placed_company, highest_ctc_lpa|       +-----------------------------------+
++-------+-------------------+-------+
+        | 1                 | 1
+        |                   |
+        | *                 | *
++-------v-----------+   +---v-------------------------------+
+|  RESUME_VERSIONS  |   |          JOB_APPLICATIONS         |
++-------------------+   +-----------------------------------+
+| PK id             |1 *| PK id                             |
+| FK student_id     |---| FK student_id                     |
+|    label (VARCHAR)|   | FK resume_id (NULLABLE)           |
+|    target_role    |   |    company_name, role_title       |
+|    skills (TEXT)  |   |    ctc_lpa, location              |
+|    file_url (TEXT)|   |    portal_source (VARCHAR)        |
++-------------------+   |    status (WISHLIST..REJECTED)    |
+                        +-----------------+-----------------+
+                                          | 1
+                                          | *
+                        +-----------------v-----------------+
+                        |          INTERVIEW_NOTES          |
+                        +-----------------------------------+
+                        | PK id                             |
+                        | FK application_id                 |
+                        |    round_name, round_date         |
+                        |    outcome, self_rating (1..5)    |
+                        |    questions_asked (TEXT)         |
+                        +-----------------------------------+</pre>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="font-bold text-base text-white">5. Cardinality, Derived Rules &amp; Future DB Migration</h3>
+          <div class="glass-card p-5 rounded-2xl space-y-3 text-xs">
+            <div>
+              <p class="font-bold text-cyan-300">Relationships &amp; Cardinality</p>
+              <p class="text-slate-300 mt-1">
+                <strong>STUDENTS (1) → (N) RESUME_VERSIONS &amp; JOB_APPLICATIONS:</strong> Each student owns multiple tailored resumes and job applications; deleting a student removes their child records.
+              </p>
+              <p class="text-slate-300 mt-1">
+                <strong>RESUME_VERSIONS (1) → (0..N) JOB_APPLICATIONS:</strong> An application may reference a resume version (<code class="font-mono-code">ON DELETE SET NULL</code>) to measure shortlist conversion.
+              </p>
+              <p class="text-slate-300 mt-1">
+                <strong>JOB_APPLICATIONS (1) → (N) INTERVIEW_NOTES:</strong> Each application can record multiple interview rounds with ratings and questions.
+              </p>
+            </div>
+
+            <div class="border-t border-slate-800 pt-3">
+              <p class="font-bold text-emerald-300">Derived Placement Logic</p>
+              <p class="text-slate-300 mt-1">
+                If one or more applications have <code class="font-mono-code">status = 'OFFER'</code>, the student is <code class="font-mono-code">PLACED</code> with <code class="font-mono-code">highest_ctc_lpa = MAX(ctc_lpa)</code> across offers; otherwise <code class="font-mono-code">IN_PROCESS</code> if any application is in <code class="font-mono-code">APPLIED</code>, <code class="font-mono-code">OA</code>, or <code class="font-mono-code">INTERVIEW</code>, else <code class="font-mono-code">UNPLACED</code>.
+              </p>
+            </div>
+
+            <div class="border-t border-slate-800 pt-3">
+              <p class="font-bold text-indigo-300">Path to Backend Persistence</p>
+              <p class="text-slate-300 mt-1">
+                Each object array in <code class="font-mono-code">DEFAULT_STATE</code> maps 1:1 to a SQL table, allowing <code class="font-mono-code">js/state.js</code> and <code class="font-mono-code">js/app.js</code> to be swapped for REST API calls without changing UI components.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+  <div id="add-student-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <form onsubmit="handleAddStudent(event)" class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h2 class="font-bold text-base text-white">Register Student in Placement Roster</h2>
+        <button type="button" onclick="closeModal('add-student-modal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Roll Number *</label>
+          <input id="stu-roll" required placeholder="e.g., 2300321540205" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Branch *</label>
+          <select id="stu-branch" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white">
+            <option value="CSE">CSE</option>
+            <option value="CSE-DS">CSE-DS</option>
+            <option value="IT">IT</option>
+            <option value="ECE">ECE</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name *</label>
+        <input id="stu-name" required placeholder="e.g., Ananya Sharma" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Current CGPA *</label>
+          <input id="stu-cgpa" type="number" step="0.01" min="0" max="10" required placeholder="e.g., 8.65" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Target Domain</label>
+          <input id="stu-domain" placeholder="e.g., Data Science / SDE" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+        </div>
+      </div>
+      <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold">
+        Add Student &amp; Open Profile
+      </button>
+    </form>
+  </div>
+
+  <!-- Edit Student Modal -->
+  <div id="edit-student-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <form onsubmit="handleEditStudent(event)" class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h2 class="font-bold text-base text-white">Edit Student Details</h2>
+        <button type="button" onclick="closeModal('edit-student-modal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <input type="hidden" id="edit-stu-id" />
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Roll Number *</label>
+          <input id="edit-stu-roll" required class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Branch *</label>
+          <select id="edit-stu-branch" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white">
+            <option value="CSE">CSE</option>
+            <option value="CSE-DS">CSE-DS</option>
+            <option value="IT">IT</option>
+            <option value="ECE">ECE</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name *</label>
+        <input id="edit-stu-name" required class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Current CGPA *</label>
+          <input id="edit-stu-cgpa" type="number" step="0.01" min="0" max="10" required class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Target Domain</label>
+          <input id="edit-stu-domain" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+        </div>
+      </div>
+      <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold">
+        Save Changes
+      </button>
+    </form>
+  </div>
+
+  <!-- Edit Student CTC Modal -->
+  <div id="edit-ctc-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <form onsubmit="handleEditCtc(event)" class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="font-bold text-base text-white">Update Student Offer CTC</h2>
+          <p id="edit-ctc-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('edit-ctc-modal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <input type="hidden" id="edit-ctc-student-id" />
+      <input type="hidden" id="edit-ctc-app-id" />
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Offer Company *</label>
+        <input id="edit-ctc-company" required placeholder="e.g., Atlassian" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Role Title *</label>
+          <input id="edit-ctc-role" required placeholder="e.g., SDE-1" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Package CTC (LPA) *</label>
+          <input id="edit-ctc-value" type="number" step="0.01" min="0" required placeholder="e.g., 26.5" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+        </div>
+      </div>
+      <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold">
+        Save Updated CTC
+      </button>
+    </form>
+  </div>
+
+  <div id="add-app-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <form onsubmit="handleCreateApp(event)" class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-3.5 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h2 class="font-bold text-base text-white">Track New Application</h2>
+        <button type="button" onclick="closeModal('add-app-modal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Company Name *</label>
+        <input id="app-company" required placeholder="e.g., Microsoft" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Role Title *</label>
+        <input id="app-role" required placeholder="e.g., Software Engineer" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">CTC (LPA)</label>
+          <input id="app-ctc" type="number" step="0.05" placeholder="e.g., 22.0" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Location</label>
+          <input id="app-location" placeholder="e.g., Hyderabad" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Stage</label>
+          <select id="app-status" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white">
+            <option value="WISHLIST">Wishlist</option>
+            <option value="APPLIED" selected>Applied</option>
+            <option value="OA">Online Assessment</option>
+            <option value="INTERVIEW">Interview</option>
+            <option value="OFFER">Offer</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Drive / Portal</label>
+          <input id="app-source" value="Campus Drive" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Resume Version</label>
+        <select id="app-resume" class="w-full bg-slate-900 border border-slate-700 p-2 rounded-xl text-xs text-white"></select>
+      </div>
+      <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold mt-2">
+        Save to Student Pipeline
+      </button>
+    </form>
+  </div>
+
+  <div id="notes-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="glass-panel rounded-2xl max-w-2xl w-full p-6 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="notes-modal-title" class="font-bold text-base text-white"></h2>
+          <p class="text-xs text-slate-400">Round-wise Technical &amp; HR Interview Log</p>
+        </div>
+        <button onclick="closeModal('notes-modal')" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <form onsubmit="handleAddNote(event)" class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <input id="note-round" required placeholder="Round Name (e.g., Technical 1)" class="bg-slate-950 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+          <input id="note-outcome" value="Cleared" placeholder="Outcome" class="bg-slate-950 border border-slate-700 p-2 rounded-xl text-xs text-white" />
+          <select id="note-rating" class="bg-slate-950 border border-slate-700 p-2 rounded-xl text-xs text-white">
+            <option value="5">Confidence: 5 / 5</option>
+            <option value="4" selected>Confidence: 4 / 5</option>
+            <option value="3">Confidence: 3 / 5</option>
+            <option value="2">Confidence: 2 / 5</option>
+            <option value="1">Confidence: 1 / 5</option>
+          </select>
+        </div>
+        <textarea id="note-questions" required rows="3" placeholder="Questions asked (DSA, SQL, System Design, Projects)..." class="w-full bg-slate-950 border border-slate-700 p-2.5 rounded-xl text-xs text-white"></textarea>
+        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold">
+          + Save Round Note
+        </button>
+      </form>
+
+      <div id="notes-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <div id="add-drive-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <form onsubmit="handleAddDrive(event)" class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-3.5 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h2 class="font-bold text-base text-white">Post Campus Placement Drive</h2>
+        <button type="button" onclick="closeModal('add-drive-modal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <input id="drv-company" required placeholder="Company Name (e.g., Adobe)" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+      <input id="drv-role" required placeholder="Job Role (e.g., Member of Technical Staff)" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="drv-ctc" type="number" step="0.1" required placeholder="CTC in LPA (e.g., 28.0)" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+        <input id="drv-cgpa" type="number" step="0.1" required placeholder="Min CGPA (e.g., 7.5)" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="drv-branches" required value="CSE, CSE-DS, IT" placeholder="Branches (CSE, IT)" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+        <input id="drv-date" type="date" required class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-xl text-xs text-white" />
+      </div>
+      <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold">
+        Publish Campus Drive
+      </button>
+    </form>
+  </div>
+
+  <!-- MODULAR SCRIPTS (Load Order Matters!) -->
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
