@@ -1,4 +1,8 @@
-# CampusPlace Pro — Modular Multi-File Setup (VS Code)
+# CampusPlace Pro
+
+🚀 **[Click here to view the Live Project](https://ronak75058.github.io/CampusPlace-Pro/)**
+
+A complete college placement management solution.
 
 ## Folder Structure
 ```text
